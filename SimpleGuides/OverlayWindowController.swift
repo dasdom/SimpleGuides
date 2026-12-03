@@ -7,39 +7,50 @@ import Cocoa
 
 class OverlayWindowController: NSWindowController {
 
-  var horizontalViews: [HorizontalLineHostView] = []
-  var distanceTextFields: [NSTextField] = []
-  var viewToMove: NSView?
+  var horizontalViews: [LineHostView] = []
+  var horizontalDistanceTextFields: [NSTextField] = []
+  var verticalViews: [LineHostView] = []
+  var verticalDistanceTextFields: [NSTextField] = []
+  var viewToMove: LineHostView?
 
   func addOverlays() {
-
     let windowFrame = window?.frame ?? .init(x: 0, y: 0, width: 400, height: 400)
-    var viewFrame = CGRect(x: 0, y: 40, width: windowFrame.width, height: 21)
-    let lineView1 = HorizontalLineHostView(frame: viewFrame)
-    horizontalViews.append(lineView1)
+    var lineView = LineHostView(offset: 40, screenSize: windowFrame.size, orientation: .horizontal)
+    horizontalViews.append(lineView)
 
-    viewFrame.origin.y = 150
-    let lineView2 = HorizontalLineHostView(frame: viewFrame)
-    horizontalViews.append(lineView2)
+    lineView = LineHostView(offset: 150, screenSize: windowFrame.size, orientation: .horizontal)
+    horizontalViews.append(lineView)
 
-    let textField = NSTextField(labelWithString: "")
-    distanceTextFields.append(textField)
+    var textField = NSTextField(labelWithString: "")
+    horizontalDistanceTextFields.append(textField)
 
-    let button = NSButton(title: "Foo", target: self, action: #selector(click))
-    button.frame = CGRect(x: 100, y: 100, width: 50, height: 50)
-    window?.contentView?.addSubview(button)
+    lineView = LineHostView(offset: 50, screenSize: windowFrame.size, orientation: .vertical)
+    verticalViews.append(lineView)
 
-    let redView = NSView(frame: NSRect(x: 200, y: 200, width: 100, height: 100))
-    redView.wantsLayer = true
-    redView.layer?.backgroundColor = NSColor.red.cgColor
-    window?.contentView?.addSubview(redView)
+    lineView = LineHostView(offset: 150, screenSize: windowFrame.size, orientation: .vertical)
+    verticalViews.append(lineView)
 
-    window?.contentView?.addSubview(lineView1)
-    window?.contentView?.addSubview(lineView2)
-    window?.contentView?.addSubview(textField)
+    textField = NSTextField(labelWithString: "")
+    verticalDistanceTextFields.append(textField)
+
+    horizontalViews.forEach({
+      window?.contentView?.addSubview($0)
+    })
+    horizontalDistanceTextFields.forEach({
+      window?.contentView?.addSubview($0)
+    })
+
+    verticalViews.forEach({
+      window?.contentView?.addSubview($0)
+    })
+    verticalDistanceTextFields.forEach({
+      window?.contentView?.addSubview($0)
+    })
 
     let panGestureRecognizer = NSPanGestureRecognizer(target: self, action: #selector(pan))
     window?.contentView?.addGestureRecognizer(panGestureRecognizer)
+
+    updateTextFields()
   }
 
   @objc func pan(_ sender: NSPanGestureRecognizer) {
@@ -52,30 +63,43 @@ class OverlayWindowController: NSWindowController {
 
     switch sender.state {
       case .began:
-        viewToMove = horizontalViews.first(where: { view in
+        viewToMove = (horizontalViews + verticalViews).first(where: { view in
           let converted = contentView.convert(location, to: view)
           return view.hitTest(converted) != nil
         })
       case .changed:
         if let viewToMove {
           var viewFrame = viewToMove.frame
-          viewFrame.origin.y = location.y
+          switch viewToMove.orientation {
+            case .horizontal:
+              viewFrame.origin.y = floor(location.y)
+            case .vertical:
+              viewFrame.origin.x = floor(location.x)
+          }
           viewToMove.frame = viewFrame
         }
 
-        let sorted = horizontalViews.sorted(by: { $0.frame.midY > $1.frame.midY })
-        let firstView = sorted[0]
-        let secondView = sorted[1]
-        let textField = distanceTextFields[0]
-        let distance = Int(firstView.frame.midY - secondView.frame.midY)
-        textField.stringValue = "\(distance)"
-        textField.frame = CGRect(x: 0, y: (firstView.frame.midY + secondView.frame.midY) / 2 - 10, width: 50, height: 20)
+        updateTextFields()
       default:
         viewToMove = nil
     }
   }
 
-  @objc func click(_ sender: NSButton) {
-    print("click")
+  func updateTextFields() {
+    var sorted = horizontalViews.sorted(by: { $0.frame.midY > $1.frame.midY })
+    var firstView = sorted[0]
+    var secondView = sorted[1]
+    var textField = horizontalDistanceTextFields[0]
+    var distance = Int(firstView.frame.midY - secondView.frame.midY)
+    textField.stringValue = "\(distance)"
+    textField.frame = CGRect(x: 10, y: (firstView.frame.midY + secondView.frame.midY) / 2 - LineHostView.handleSize/2, width: 50, height: 20)
+
+    sorted = verticalViews.sorted(by: { $0.frame.midY > $1.frame.midY })
+    firstView = sorted[0]
+    secondView = sorted[1]
+    textField = verticalDistanceTextFields[0]
+    distance = Int(firstView.frame.midX + secondView.frame.midX)
+    textField.stringValue = "\(distance)"
+    textField.frame = CGRect(x: (firstView.frame.midX + secondView.frame.midX) / 2 - LineHostView.handleSize/2, y: 10, width: 50, height: 20)
   }
 }

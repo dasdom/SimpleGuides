@@ -18,9 +18,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
   func applicationDidFinishLaunching(_ aNotification: Notification) {
     if let frame = NSScreen.main?.frame {
-      let window = NSWindow(contentRect: frame.insetBy(dx: 100, dy: 100), styleMask: [.titled, .closable], backing: .buffered, defer: false)
-      window.backgroundColor = .orange
-      let overlayWindowController = OverlayWindowController(window: window)
+      let panel = NSPanel(contentRect: frame, styleMask: [.nonactivatingPanel], backing: .buffered, defer: false)
+      panel.backgroundColor = .clear
+      panel.isFloatingPanel = true
+      panel.level = .screenSaver
+      panel.hidesOnDeactivate = false
+      let overlayWindowController = OverlayWindowController(window: panel)
       overlayWindowController.showWindow(nil)
 
       overlayWindowController.addOverlays()
