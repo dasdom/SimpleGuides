@@ -9,6 +9,7 @@ class OverlayWindowController: NSWindowController {
 
   var horizontalViews: [LineHostView] = []
   var horizontalDistanceTextFields: [NSTextField] = []
+
   var verticalViews: [LineHostView] = []
   var verticalDistanceTextFields: [NSTextField] = []
   var viewToMove: LineHostView?
@@ -86,6 +87,29 @@ class OverlayWindowController: NSWindowController {
   }
 
   func updateTextFields() {
+    guard let viewToMove else {
+      return
+    }
+    if let index = horizontalViews.firstIndex(of: viewToMove) {
+      if index > 0 {
+        let previousIndex = index - 1
+        let previousView = horizontalViews[previousIndex]
+        var distance = Int(previousView.frame.midY - viewToMove.frame.midY)
+        let textField = horizontalDistanceTextFields[previousIndex]
+        textField.stringValue = "\(distance)"
+        textField.frame = CGRect(x: 10, y: (previousView.frame.midY + viewToMove.frame.midY) / 2 - LineHostView.handleSize/2, width: 50, height: 20)
+      }
+      if index < horizontalViews.count - 1 {
+        let nextIndex = index + 1
+        let nextView = horizontalViews[nextIndex]
+        var distance = Int(nextView.frame.midY - viewToMove.frame.midY)
+        let textField = horizontalDistanceTextFields[nextIndex]
+        textField.stringValue = "\(distance)"
+        textField.frame = CGRect(x: 10, y: (nextView.frame.midY + viewToMove.frame.midY) / 2 - LineHostView.handleSize/2, width: 50, height: 20)
+      }
+    }
+
+
     var sorted = horizontalViews.sorted(by: { $0.frame.midY > $1.frame.midY })
     var firstView = sorted[0]
     var secondView = sorted[1]

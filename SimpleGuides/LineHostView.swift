@@ -11,12 +11,14 @@ enum Orientation {
 }
 
 class LineHostView: NSView {
+  let id: UUID
   static let handleSize: CGFloat = 21
   let interactionView: NSView
   let lineView: NSView
   let orientation: Orientation
 
   init(offset: CGFloat, screenSize: NSSize, orientation: Orientation) {
+    id = UUID()
     self.orientation = orientation
     
     interactionView = NSView()
@@ -25,7 +27,7 @@ class LineHostView: NSView {
 
     lineView = NSView()
     lineView.wantsLayer = true
-    lineView.layer?.backgroundColor = NSColor.labelColor.withAlphaComponent(0.6).cgColor
+    lineView.layer?.backgroundColor = NSColor.labelColor.withAlphaComponent(0.7).cgColor
 
     let systemSymbolName: String
     let viewFrame: NSRect
@@ -55,9 +57,8 @@ class LineHostView: NSView {
 
     super.init(frame: viewFrame)
 
-//    wantsLayer = true
-
-//    layer?.backgroundColor = NSColor.brown.cgColor
+    wantsLayer = true
+//    layer?.backgroundColor = NSColor.yellow.cgColor
 
     addSubview(lineView)
     addSubview(interactionView)
@@ -67,13 +68,6 @@ class LineHostView: NSView {
     fatalError("init(coder:) has not been implemented")
   }
 
-//  override func draw(_ dirtyRect: NSRect) {
-//    super.draw(dirtyRect)
-//
-//
-//
-//  }
-//
   override func hitTest(_ point: NSPoint) -> NSView? {
     interactionView.frame.contains(point) ? self : nil
   }
