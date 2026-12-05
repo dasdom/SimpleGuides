@@ -20,14 +20,9 @@ class OverlayWindowController: NSWindowController {
     addLine(orientation: .horizontal, screenSize: windowFrame.size)
     addLine(orientation: .horizontal, screenSize: windowFrame.size)
 
-    var lineView = LineHostView(offset: 50, screenSize: windowFrame.size, orientation: .vertical)
-    verticalViews.append(lineView)
-
-    lineView = LineHostView(offset: 150, screenSize: windowFrame.size, orientation: .vertical)
-    verticalViews.append(lineView)
-
-    let textField = NSTextField(labelWithString: "")
-    verticalDistanceTextFields.append(textField)
+    addLine(orientation: .vertical, screenSize: windowFrame.size)
+    addLine(orientation: .vertical, screenSize: windowFrame.size)
+    addLine(orientation: .vertical, screenSize: windowFrame.size)
 
     horizontalViews.forEach({
       window?.contentView?.addSubview($0)
@@ -45,8 +40,6 @@ class OverlayWindowController: NSWindowController {
 
     let panGestureRecognizer = NSPanGestureRecognizer(target: self, action: #selector(pan))
     window?.contentView?.addGestureRecognizer(panGestureRecognizer)
-
-    updateTextFields()
   }
 
   func addLine(orientation: Orientation, screenSize: NSSize) {
@@ -59,13 +52,14 @@ class OverlayWindowController: NSWindowController {
           horizontalDistanceTextFields.append(NSTextField(labelWithString: ""))
         }
       case .vertical:
-        let offset: CGFloat = screenSize.width/2 + 40 * CGFloat(horizontalViews.count)
+        let offset: CGFloat = screenSize.width/2 + 40 * CGFloat(verticalViews.count)
         let lineView = LineHostView(offset: offset, screenSize: screenSize, orientation: .vertical)
         verticalViews.append(lineView)
         if verticalViews.count > 1 {
           verticalDistanceTextFields.append(NSTextField(labelWithString: ""))
         }
     }
+    updateTextFields(screenSize: screenSize)
   }
 
   @objc func pan(_ sender: NSPanGestureRecognizer) {
@@ -94,26 +88,26 @@ class OverlayWindowController: NSWindowController {
           viewToMove.frame = viewFrame
         }
 
-        updateTextFields()
+        let windowFrame = window?.frame ?? .init(x: 0, y: 0, width: 400, height: 400)
+        updateTextFields(screenSize: windowFrame.size)
       default:
         viewToMove = nil
     }
   }
 
-  func updateTextFields() {
-//    guard let viewToMove else {
-//      return
-//    }
+  func updateTextFields(screenSize: NSSize) {
+    let orientation = viewToMove?.orientation
 
-    for index in 1..<horizontalViews.count {
-      if index > 0 {
+    if (orientation == nil || orientation == .horizontal),
+       horizontalViews.count > 1 {
+      for index in 1..<horizontalViews.count {
         let previousIndex = index - 1
         let previousView = horizontalViews[previousIndex]
         let thisView = horizontalViews[index]
         let distance = Int(thisView.frame.midY - previousView.frame.midY)
         if distance < 0 {
           horizontalViews.sort(by: { $0.frame.midY < $1.frame.midY })
-          updateTextFields()
+          updateTextFields(screenSize: screenSize)
           return
         }
         let textField = horizontalDistanceTextFields[previousIndex]
@@ -122,13 +116,22 @@ class OverlayWindowController: NSWindowController {
       }
     }
 
-
-    let sorted = verticalViews.sorted(by: { $0.frame.midY > $1.frame.midY })
-    let firstView = sorted[0]
-    let secondView = sorted[1]
-    let textField = verticalDistanceTextFields[0]
-    let distance = Int(firstView.frame.midX + secondView.frame.midX)
-    textField.stringValue = "\(distance)"
-    textField.frame = CGRect(x: (firstView.frame.midX + secondView.frame.midX) / 2 - LineHostView.handleSize/2, y: 10, width: 50, height: 20)
+    if (orientation == nil || orientation == .vertical),
+       verticalViews.count > 1 {
+      for index in 1..<verticalViews.count {
+        let previousIndex = index - 1
+        let previousView = verticalViews[previousIndex]
+        let thisView = verticalViews[index]
+        let distance = Int(thisView.frame.midX - previousView.frame.midX)
+        if distance < 0 {
+          verticalViews.sort(by: { $0.frame.midX < $1.frame.midX })
+          updateTextFields(screenSize: screenSize)
+          return
+        }
+        let textField = verticalDistanceTextFields[previousIndex]
+        textField.stringValue = "\(distance)"
+        textField.frame = CGRect(x: (previousView.frame.midX + thisView.frame.midX) / 2 - LineHostView.handleSize/2, y: screenSize.height - 60, width: 50, height: 20)
+      }
+    }
   }
 }
