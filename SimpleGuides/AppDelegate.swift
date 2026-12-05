@@ -9,20 +9,19 @@ import Cocoa
 class AppDelegate: NSObject, NSApplicationDelegate {
 
   // Attack plan
-  // 1. Window with moveable line
-  // 2. Full screen window
-  // 3. Invisible full screen window
-  // 4. Invisible full screen window with moveable lines
-  // 5. Menubar app
-  // 6. Show and hide lines
-  // 7. Add and remove lines
-  // 8. React to appearance changes
-  // 9. Make line color adjustable
+  // [x] Window with moveable line
+  // [x] Full screen window
+  // [x] Invisible full screen window
+  // [x] Invisible full screen window with moveable lines
+  // [x] Menubar app
+  // [x] Show and hide lines
+  // [x] Add and remove lines
+  // [ ] React to appearance changes
+  // [ ] Make line color adjustable
 
   var overlayWindowController: OverlayWindowController?
   var statusBar: NSStatusBar?
   var statusBarItem: NSStatusItem?
-  var toggleMenuItem: NSMenuItem?
   var app: NSApplication {
     NSApplication.shared
   }
@@ -52,7 +51,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     let toggleMenuItem = NSMenuItem(title: "Hide", action: #selector(toggleLines), keyEquivalent: "")
     menu.addItem(toggleMenuItem)
-    self.toggleMenuItem = toggleMenuItem
+
+    let addHorizontalLineMenuItem = NSMenuItem(title: "Add Horizontal Guide", action: #selector(addHorizontal), keyEquivalent: "")
+    menu.addItem(addHorizontalLineMenuItem)
+
+    let addVerticalLineMenuItem = NSMenuItem(title: "Add Vertical Guide", action: #selector(addVertical), keyEquivalent: "")
+    menu.addItem(addVerticalLineMenuItem)
 
     menu.addItem(NSMenuItem.separator())
 
@@ -93,10 +97,18 @@ extension AppDelegate {
   @objc func toggleLines(_ sender: NSMenuItem) {
     if shown {
       mainWindow?.contentView?.isHidden = true
-      toggleMenuItem?.title = "Show"
+      sender.title = "Show"
     } else {
       mainWindow?.contentView?.isHidden = false
-      toggleMenuItem?.title = "Hide"
+      sender.title = "Hide"
     }
+  }
+
+  @objc func addHorizontal(_ sender: NSMenuItem) {
+    overlayWindowController?.addLine(orientation: .horizontal)
+  }
+
+  @objc func addVertical(_ sender: NSMenuItem) {
+    overlayWindowController?.addLine(orientation: .vertical)
   }
 }

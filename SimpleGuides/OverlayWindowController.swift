@@ -15,48 +15,41 @@ class OverlayWindowController: NSWindowController {
   var viewToMove: LineHostView?
 
   func addOverlays() {
-    let windowFrame = window?.frame ?? .init(x: 0, y: 0, width: 400, height: 400)
-    addLine(orientation: .horizontal, screenSize: windowFrame.size)
-    addLine(orientation: .horizontal, screenSize: windowFrame.size)
-    addLine(orientation: .horizontal, screenSize: windowFrame.size)
+    addLine(orientation: .horizontal)
+    addLine(orientation: .horizontal)
+    addLine(orientation: .horizontal)
 
-    addLine(orientation: .vertical, screenSize: windowFrame.size)
-    addLine(orientation: .vertical, screenSize: windowFrame.size)
-    addLine(orientation: .vertical, screenSize: windowFrame.size)
-
-    horizontalViews.forEach({
-      window?.contentView?.addSubview($0)
-    })
-    horizontalDistanceTextFields.forEach({
-      window?.contentView?.addSubview($0)
-    })
-
-    verticalViews.forEach({
-      window?.contentView?.addSubview($0)
-    })
-    verticalDistanceTextFields.forEach({
-      window?.contentView?.addSubview($0)
-    })
+    addLine(orientation: .vertical)
+    addLine(orientation: .vertical)
+    addLine(orientation: .vertical)
 
     let panGestureRecognizer = NSPanGestureRecognizer(target: self, action: #selector(pan))
     window?.contentView?.addGestureRecognizer(panGestureRecognizer)
   }
 
-  func addLine(orientation: Orientation, screenSize: NSSize) {
+  func addLine(orientation: Orientation) {
+    let windowFrame = window?.frame ?? .init(x: 0, y: 0, width: 400, height: 400)
+    let screenSize = windowFrame.size
     switch orientation {
       case .horizontal:
         let offset: CGFloat = screenSize.height/2 + 40 * CGFloat(horizontalViews.count)
         let lineView = LineHostView(offset: offset, screenSize: screenSize, orientation: .horizontal)
         horizontalViews.append(lineView)
+        window?.contentView?.addSubview(lineView)
         if horizontalViews.count > 1 {
-          horizontalDistanceTextFields.append(NSTextField(labelWithString: ""))
+          let textField = NSTextField(labelWithString: "")
+          horizontalDistanceTextFields.append(textField)
+          window?.contentView?.addSubview(textField)
         }
       case .vertical:
         let offset: CGFloat = screenSize.width/2 + 40 * CGFloat(verticalViews.count)
         let lineView = LineHostView(offset: offset, screenSize: screenSize, orientation: .vertical)
         verticalViews.append(lineView)
+        window?.contentView?.addSubview(lineView)
         if verticalViews.count > 1 {
-          verticalDistanceTextFields.append(NSTextField(labelWithString: ""))
+          let textField = NSTextField(labelWithString: "")
+          verticalDistanceTextFields.append(textField)
+          window?.contentView?.addSubview(textField)
         }
     }
     updateTextFields(screenSize: screenSize)
