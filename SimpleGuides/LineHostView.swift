@@ -68,6 +68,13 @@ class LineHostView: NSView {
     fatalError("init(coder:) has not been implemented")
   }
 
+  override func updateLayer() {
+    super.updateLayer()
+
+    lineView.layer?.backgroundColor = NSColor.labelColor.withAlphaComponent(0.7).cgColor
+    interactionView.layer?.backgroundColor = NSColor.controlBackgroundColor.cgColor
+  }
+
   override func hitTest(_ point: NSPoint) -> NSView? {
     interactionView.frame.contains(point) ? self : nil
   }

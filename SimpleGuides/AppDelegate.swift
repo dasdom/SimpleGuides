@@ -16,8 +16,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
   // [x] Menubar app
   // [x] Show and hide lines
   // [x] Add and remove lines
-  // [ ] React to appearance changes
-  // [ ] Make line color adjustable
+  // [x] React to appearance changes
+  // [x] Make line color adjustable
+  // [ ] Add loupe around a line while moving the line
+  // [ ] Move line with keyboard
 
   var overlayWindowController: OverlayWindowController?
   var statusBar: NSStatusBar?
@@ -57,6 +59,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     let addVerticalLineMenuItem = NSMenuItem(title: "Add Vertical Guide", action: #selector(addVertical), keyEquivalent: "")
     menu.addItem(addVerticalLineMenuItem)
+
+    menu.addItem(NSMenuItem.separator())
+
+    let randomLineColorMenuItem = NSMenuItem(title: "Random Line Color", action: #selector(randomLineColor), keyEquivalent: "")
+    menu.addItem(randomLineColorMenuItem)
+
+    let resetLineColorMenuItem = NSMenuItem(title: "Reset Line Color", action: #selector(resetLineColor), keyEquivalent: "")
+    menu.addItem(resetLineColorMenuItem)
 
     menu.addItem(NSMenuItem.separator())
 
@@ -110,5 +120,13 @@ extension AppDelegate {
 
   @objc func addVertical(_ sender: NSMenuItem) {
     overlayWindowController?.addLine(orientation: .vertical)
+  }
+
+  @objc func randomLineColor(_ sender: NSMenuItem) {
+    overlayWindowController?.randomLineColor()
+  }
+
+  @objc func resetLineColor(_ sender: NSMenuItem) {
+    overlayWindowController?.resetLineColor()
   }
 }

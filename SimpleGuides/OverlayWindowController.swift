@@ -55,6 +55,19 @@ class OverlayWindowController: NSWindowController {
     updateTextFields(screenSize: screenSize)
   }
 
+  func randomLineColor() {
+    let color = NSColor(calibratedHue: CGFloat.random(in: 0..<1), saturation: 1, brightness: 0.8, alpha: 0.7)
+    for lineView in (horizontalViews + verticalViews) {
+      lineView.lineView.layer?.backgroundColor = color.cgColor
+    }
+  }
+
+  func resetLineColor() {
+    for lineView in (horizontalViews + verticalViews) {
+      lineView.lineView.layer?.backgroundColor = NSColor.labelColor.withAlphaComponent(0.7).cgColor
+    }
+  }
+
   @objc func pan(_ sender: NSPanGestureRecognizer) {
     guard let contentView = window?.contentView else {
       return
